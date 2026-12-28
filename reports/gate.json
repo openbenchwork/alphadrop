@@ -1,0 +1,191 @@
+{
+  "all_success_passed": true,
+  "criteria": [
+    {
+      "description": "Execute real Pillow alpha/mode load-conversion cases with an independent alpha-band oracle",
+      "id": "loads",
+      "observed": {
+        "loads": {
+          "errors": 0,
+          "executed": 192
+        },
+        "oracle": {
+          "agreements": 192
+        }
+      },
+      "passed": true,
+      "threshold": "loads.executed >= 160 and loads.errors == 0 and oracle.agreements >= 160"
+    },
+    {
+      "description": "Reproduce RGB conversions that silently drop non-opaque alpha, covering non-opaque and semitransparent pixels",
+      "id": "findings",
+      "observed": {
+        "findings": {
+          "alpha_loss_cases": 96,
+          "nonopaque_pixels": 1152,
+          "semitransparent_cases": 96
+        }
+      },
+      "passed": true,
+      "threshold": "findings.alpha_loss_cases >= 60 and findings.nonopaque_pixels >= 500 and findings.semitransparent_cases >= 20"
+    },
+    {
+      "description": "Detect all alpha-loss cases with false alarms <=2% on opaque/RGB controls",
+      "id": "detector",
+      "observed": {
+        "controls": {
+          "false_positive_rate": 0.0,
+          "false_positives": 0,
+          "total": 96
+        },
+        "detector": {
+          "false_negatives": 0,
+          "oracle_flag_mismatches": 0,
+          "recall": 1.0,
+          "true_positives": 96
+        }
+      },
+      "passed": true,
+      "threshold": "detector.recall == 1.0 and controls.total >= 60 and controls.false_positive_rate <= 0.02"
+    },
+    {
+      "description": "Alpha-preserving decode matches raw values/channels/shapes exactly",
+      "id": "repair",
+      "observed": {
+        "repair": {
+          "errors": 0,
+          "exact": 192,
+          "value_channel_changed": 0
+        }
+      },
+      "passed": true,
+      "threshold": "repair.exact >= 60 and repair.value_channel_changed == 0"
+    },
+    {
+      "description": "Explicit background composite matches the declared formula oracle exactly",
+      "id": "composite",
+      "observed": {
+        "composite": {
+          "errors": 0,
+          "exact": 192,
+          "value_channel_changed": 0
+        }
+      },
+      "passed": true,
+      "threshold": "composite.exact >= 60 and composite.value_channel_changed == 0"
+    },
+    {
+      "description": "Refuse/abstain on unsupported, animated, multipage, and ambiguous inputs",
+      "id": "abstain",
+      "observed": {
+        "abstain": {
+          "incorrectly_accepted": 0,
+          "total": 43,
+          "unexpected_exceptions": 0
+        }
+      },
+      "passed": true,
+      "threshold": "abstain.total >= 25 and abstain.incorrectly_accepted == 0"
+    },
+    {
+      "description": "Checked-in evidence is present, parseable, self-consistent, and reports are path-free",
+      "id": "evidence_integrity",
+      "observed": {
+        "absolute_path_hits": [],
+        "abstain_errors": 0,
+        "bad_abstain_exceptions": 0,
+        "composite_errors": 0,
+        "evidence_hashes": {
+          "GATE.md": "b69f4d3e627c1d35d71fbd2b46da0893ecb3821bb06ecc43ca6f8cb3c13930c8",
+          "reports/evidence.json": "2f02c608b6e51535ab7286bcb6db128745022b15c7174de23965bc049704918d"
+        },
+        "missing_or_invalid": [],
+        "pixel_stat_mismatches": 0,
+        "repair_errors": 0
+      },
+      "passed": true,
+      "threshold": "no missing/corrupt/malformed evidence; 0 pixel-stat mismatches; 0 repair/composite/abstain errors; 0 unexpected abstain exceptions; 0 absolute-path hits; evidence hashes present"
+    }
+  ],
+  "evidence_hashes": {
+    "GATE.md": "b69f4d3e627c1d35d71fbd2b46da0893ecb3821bb06ecc43ca6f8cb3c13930c8",
+    "reports/evidence.json": "2f02c608b6e51535ab7286bcb6db128745022b15c7174de23965bc049704918d"
+  },
+  "flags": {
+    "abstain_cases": 43,
+    "bounded_deterministic_suite": true,
+    "composite_cases": 192,
+    "control_cases": 96,
+    "declared_composite_formula": "out_c = (src_c * alpha + bg_c * (255 - alpha) + 127) // 255",
+    "defect_cases": 96,
+    "independent_alpha_band_oracle": true,
+    "load_cases": 192,
+    "not_a_proof_of_all_image_pipelines": true,
+    "real_pinned_pillow_load_save_convert": true,
+    "repair_cases": 192
+  },
+  "gate": "alphadrop-v0.1.0",
+  "gate_passed": true,
+  "kill_triggered": false,
+  "kills": [
+    {
+      "description": "Kill if no alpha loss is reproduced with pinned Pillow",
+      "id": "no_alpha_loss_reproduced",
+      "observed": {
+        "alpha_loss_cases": 96
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if any preserving or composite repair changes a supported pixel, channel, or shape",
+      "id": "preserving_or_composite_changed_pixel_channel_shape",
+      "observed": {
+        "composite_value_channel_changed": 0,
+        "repair_value_channel_changed": 0
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if an unsupported/animated/multipage input receives a definitive decode/inspection",
+      "id": "unsupported_animated_multipage_accepted",
+      "observed": {
+        "incorrectly_accepted": 0
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if required evidence or criteria file is missing, unreadable, or malformed",
+      "id": "required_evidence_missing_or_corrupt",
+      "observed": {
+        "missing_or_invalid": []
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if reports contain machine-specific absolute paths",
+      "id": "machine_absolute_path_in_reports",
+      "observed": {
+        "absolute_path_hits": []
+      },
+      "triggered": false
+    }
+  ],
+  "schema_version": 1,
+  "thresholds": {
+    "abstain_incorrectly_accepted_max": 0,
+    "abstain_total_min": 25,
+    "alpha_loss_cases_min": 60,
+    "composite_exact_min": 60,
+    "composite_value_channel_changed_max": 0,
+    "controls_false_positive_rate_max": 0.02,
+    "controls_total_min": 60,
+    "detector_recall": 1.0,
+    "loads_errors_max": 0,
+    "loads_executed_min": 160,
+    "nonopaque_pixels_min": 500,
+    "oracle_agreements_min": 160,
+    "repair_exact_min": 60,
+    "repair_value_channel_changed_max": 0,
+    "semitransparent_cases_min": 20
+  }
+}
